@@ -1,21 +1,43 @@
-/*
-====================================
-🚀 Guía para completar el fetch
-====================================
+document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("pokemonInput");
+    const boton = document.getElementById("buscarBtn");
+    const resultado = document.getElementById("resultado");
 
-1. Usar fetch con la URL de la API y el nombre/número del Pokémon.
-    Ejemplo: https://pokeapi.co/api/v2/pokemon/{nombre}
+    boton.addEventListener("click", () => {
+        const nombre = input.value.trim().toLowerCase();
+        if (!nombre) {
+            mostrarError("Por favor ingresa un nombre o número de Pokémon.");
+            return;
+        }
+        buscarPokemon(nombre);
+    });
 
-2. Convertir la respuesta a JSON para poder trabajarla en JS.
+    async function buscarPokemon(nombre) {
+        try {
+            const respuesta = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`);
+            
+            if (!respuesta.ok) {
+                throw new Error("Pokémon no encontrado");
+            }
 
-3. Revisar en la consola qué datos trae el objeto (console.log).
+            const data = await respuesta.json();
+            mostrarPokemon(data);
+        } catch (error) {
+            mostrarError(error.message);
+        }
+    }
 
-4. Extraer la información que necesiten (nombre, imagen, tipo, etc.).
+    function mostrarPokemon(pokemon) {
+        resultado.innerHTML = `
+            <h2>${pokemon.name.toUpperCase()} (#${pokemon.id})</h2>
+            <img src="${pokemon.sprites.front_default}" alt="${pokemon.name}">
+            <p><strong>Altura:</strong> ${pokemon.height / 10} m</p>
+            <p><strong>Peso:</strong> ${pokemon.weight / 10} kg</p>
+            <p><strong>Tipo:</strong> ${pokemon.types.map(t => t.type.name).join(", ")}</p>
+        `;
+    }
 
-5. Mostrar esa información en el DOM (innerHTML).
-    👉 Consejo: empiecen por mostrar el nombre,
-    después agreguen la imagen y otros datos.
-
-6. Manejar errores por si el Pokémon no existe o hay problemas de conexión.
-*/
-
+    function mostrarError(mensaje) {
+        resultado.innerHTML = `<p style="color:red;">${mensaje}</p>`;
+    }
+});
